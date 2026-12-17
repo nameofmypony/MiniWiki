@@ -45,18 +45,71 @@ function view(name) {
   document.title = (current?.title || "База знаний") + " · MiniWiki";
 }
 
+function tree(items) {
+  const roots = new Map();
+  for (const page of items) {
+    let level = roots, branch;
+    for (const part of page.path.slice(1).split("/")) {
+      if (!level.has(part)) level.set(part, {children: new Map()});
+      branch = level.get(part);
+      level = branch.children;
+    }
+    branch.page = page;
+  }
+  function draw(level, parent) {
+    for (const [part, {page, children}] of level) {
+      const title = page ? link(page, page.title, page.id === current?.id ? "active" : "")
+                         : node("span", part);
+      if (!children.size) {
+        parent.append(title);
+        continue;
+      }
+      const box = document.createElement("details");
+      box.open = true;
+      const summary = document.createElement("summary");
+      summary.append(title);
+      const nested = node("div", "", "children");
+      draw(children, nested);
+      box.append(summary, nested);
+      parent.append(box);
+    }
+  }
+  $("tree").replaceChildren();
+  draw(roots, $("tree"));
+}
+
+function badges(tags) {
+  return tags.map(tag => node("span", tag, tag === "public" ? "tag public" : "tag"));
+}
+
 function results(items) {
   $("results").replaceChildren();
-  if (!items.length) $("results").append(node("p", "Здесь пока нет страниц.", "muted"));
+  if (!items.length) $("results").append(node("p", pages.length ? "Ничего не найдено." : "Здесь пока нет страниц.", "muted"));
   for (const page of items) {
     const a = link(page, "", "result");
-    a.append(node("strong", page.title), node("small", page.path));
+    const line = node("div", "", "row");
+    line.append(node("strong", page.title), ...badges(page.tags));
+    a.append(line, node("small", page.path));
     $("results").append(a);
   }
 }
 
+let searchTimer, searchId = 0;
+function search() {
+  const id = ++searchId;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    const params = new URLSearchParams({q: $("search").value, tag: $("filter").value});
+    const found = await api("pages?" + params);
+    if (id === searchId) results(found);
+  }, 160);
+}
+$("search").oninput = search;
+$("filter").onchange = search;
+
 async function load() {
   const number = ++requestNumber;
+  ++searchId;
   const path = decodeURIComponent(location.hash.slice(1) || "/");
   const list = await api("pages");
   const item = list.find(p => p.path === path);
@@ -65,15 +118,20 @@ async function load() {
   current = page;
   pages = list;
   $("count").textContent = pages.length;
-  $("tree").replaceChildren(...pages.map(p => link(p, p.title, p.id === page?.id ? "active" : "")));
+  tree(pages);
   if (!page) {
     view("catalog");
+    $("search").value = "";
+    $("filter").replaceChildren(new Option("Все теги", ""));
+    const tags = [...new Set(pages.flatMap(p => p.tags))].sort();
+    for (const tag of tags) $("filter").add(new Option(tag, tag));
     results(pages);
     if (path !== "/") notify("Страница не найдена или недоступна");
     return;
   }
   view("article");
   $("heading").textContent = page.title;
+  $("labels").replaceChildren(...badges(page.tags));
   const date = new Date(page.updated.replace(" ", "T") + "Z");
   $("updated").textContent = "Обновлено: " + date.toLocaleString("ru-RU");
   $("content").innerHTML = page.html;
@@ -94,6 +152,7 @@ function edit(page) {
   view("editor");
   $("editor-title").textContent = page ? "Редактирование" : "Новая страница";
   for (const key of ["title", "path", "markdown"]) fields[key].value = page?.[key] || "";
+  fields.tags.value = page?.tags.join(", ") || "";
   $("preview").replaceChildren();
   fields.title.focus();
   preview();
@@ -106,6 +165,7 @@ fields.markdown.oninput = preview;
 $("editor").onsubmit = async event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.target));
+  data.tags = data.tags.split(",").map(tag => tag.trim()).filter(Boolean);
   const page = current ? await api("pages/" + current.id, "PUT", data)
                        : await api("pages", "POST", data);
   history.replaceState(null, "", "#" + page.path);

@@ -14,6 +14,7 @@ def connection() -> Iterator[sqlite3.Connection]:
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path, check_same_thread=False)) as db:
         db.row_factory = sqlite3.Row
+        db.create_function("fold", 1, str.casefold, deterministic=True)
         db.execute("PRAGMA foreign_keys = ON")
         with db:
             yield db
@@ -37,4 +38,15 @@ def initialize():
                 markdown TEXT NOT NULL,
                 updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS page_tags (
+                page_id INTEGER REFERENCES pages(id) ON DELETE CASCADE,
+                tag TEXT NOT NULL,
+                PRIMARY KEY (page_id, tag)
+            );
+            CREATE VIEW IF NOT EXISTS wiki AS
+            SELECT p.*,
+              (SELECT json_group_array(tag) FROM page_tags WHERE page_id=p.id) AS tags,
+              EXISTS (SELECT 1 FROM page_tags WHERE page_id=p.id AND tag='public')
+                AS is_public
+            FROM pages p;
         """)

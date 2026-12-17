@@ -36,11 +36,16 @@
       </header>
       <section id="catalog">
         <h1>Все страницы</h1>
+        <div class="filters">
+          <input type="search" id="search" placeholder="Поиск по заголовку и тексту" aria-label="Поиск">
+          <select id="filter" aria-label="Фильтр по тегу"></select>
+        </div>
         <div id="results"></div>
       </section>
       <article id="article" hidden>
         <h1 id="heading"></h1>
         <div class="muted" id="updated"></div>
+        <div id="labels" class="row"></div>
         <div class="prose" id="content"></div>
       </article>
       <form id="editor" hidden>
@@ -50,7 +55,10 @@
           <button class="primary">Сохранить</button>
         </div>
         <label>Заголовок<input name="title" maxlength="150" required placeholder="Название страницы"></label>
-        <label>Путь<input name="path" maxlength="200" required placeholder="/docs/nlp"></label>
+        <div class="split">
+          <label>Путь<input name="path" maxlength="200" required placeholder="/docs/nlp"></label>
+          <label>Теги через запятую<input name="tags" placeholder="public, nlp"></label>
+        </div>
         <div class="split">
           <label>Markdown<textarea name="markdown" maxlength="100000" placeholder="## Начните писать…"></textarea></label>
           <div><h3>Предпросмотр</h3><div class="prose" id="preview"></div></div>

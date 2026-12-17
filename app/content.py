@@ -1,3 +1,4 @@
+import json
 import re
 import unicodedata
 
@@ -40,6 +41,15 @@ class Draft(BaseModel):
 class PageInput(Draft):
     title: str = Field(min_length=1, max_length=150)
     path: str = Field(examples=["/docs/nlp"])
+    tags: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("tags")
+    @classmethod
+    def valid_tags(cls, values: list[str]) -> list[str]:
+        tags = {tag.strip().casefold() for tag in values}
+        if any(not re.fullmatch(r"[\w-]{1,32}", t) for t in tags):
+            raise ValueError("Тег: 1–32 буквы, цифры, дефис или подчёркивание")
+        return sorted(tags)
 
     @field_validator("path")
     @classmethod
@@ -59,6 +69,12 @@ class Summary(BaseModel):
     title: str
     path: str
     updated: str
+    tags: list[str]
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def parse_tags(cls, tags):
+        return sorted(json.loads(tags)) if isinstance(tags, str) else tags
 
 
 class Page(Summary):

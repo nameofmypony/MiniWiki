@@ -15,15 +15,33 @@ def preview(data: Draft) -> dict[str, str]:
     return {"html": render(data.markdown)}
 
 
-@router.get("/pages", summary="Получить список страниц")
-def pages(db: DB) -> list[Summary]:
-    rows = db.execute("SELECT id, path, title, updated FROM pages ORDER BY path")
+@router.get("/pages", summary="Поиск по заголовку, тексту и тегу")
+def pages(db: DB, q: str = "", tag: str = "") -> list[Summary]:
+    """q – подстрока в заголовке или Markdown, tag – точное имя тега."""
+    term = q.strip().casefold()
+    label = tag.strip().casefold()
+    rows = db.execute(
+        """SELECT id, path, title, updated, tags FROM wiki
+           WHERE (?='' OR instr(fold(title), ?) OR instr(fold(markdown), ?))
+           AND (?='' OR EXISTS (
+               SELECT 1 FROM page_tags WHERE page_id=wiki.id AND tag=?))
+           ORDER BY path""",
+        (term, term, term, label, label),
+    )
     return [Summary(**row) for row in rows]
+
+
+def set_tags(db: DB, page_id: int, tags: list[str]):
+    db.execute("DELETE FROM page_tags WHERE page_id=?", (page_id,))
+    db.executemany(
+        "INSERT INTO page_tags(page_id, tag) VALUES (?, ?)",
+        [(page_id, tag) for tag in tags],
+    )
 
 
 @router.get("/pages/{page_id}", summary="Прочитать страницу", responses=missing)
 def page(page_id: int, db: DB) -> Page:
-    row = db.execute("SELECT * FROM pages WHERE id = ?", (page_id,)).fetchone()
+    row = db.execute("SELECT * FROM wiki WHERE id = ?", (page_id,)).fetchone()
     if row is None:
         raise HTTPException(404, "Страница не найдена")
     return Page(**row, html=render(row["markdown"]))
@@ -38,6 +56,7 @@ def create(data: PageInput, db: DB) -> Page:
         )
     except sqlite3.IntegrityError as exc:
         raise HTTPException(409, "Этот путь уже занят") from exc
+    set_tags(db, cursor.lastrowid, data.tags)
     return page(cursor.lastrowid, db)
 
 
@@ -46,13 +65,16 @@ def create(data: PageInput, db: DB) -> Page:
 )
 def update(page_id: int, data: PageInput, db: DB) -> Page:
     try:
-        db.execute(
+        cursor = db.execute(
             """UPDATE pages SET path=?, title=?, markdown=?, updated=CURRENT_TIMESTAMP
                WHERE id=?""",
             (data.path, data.title, data.markdown, page_id),
         )
     except sqlite3.IntegrityError as exc:
         raise HTTPException(409, "Этот путь уже занят") from exc
+    if not cursor.rowcount:
+        raise HTTPException(404, "Страница не найдена")
+    set_tags(db, page_id, data.tags)
     return page(page_id, db)
 
 
