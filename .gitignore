@@ -1,0 +1,16 @@
+.venv/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+data/
+*.db*
+*.sqlite*
+*.zip
+*.log
