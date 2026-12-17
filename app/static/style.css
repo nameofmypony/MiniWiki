@@ -10,6 +10,15 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body, h1, h2, h3 { margin: 0 }
+#welcome { display: grid; min-height: 100vh; place-items: center; padding: 20px; background: #edf4ef }
+#login { background: white; width: min(420px, 100%); padding: 38px; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 50px #19332c0a }
+#login h1 { font-size: 26px; letter-spacing: -.5px; margin: 0 }
+#login .brand { margin: 0 0 10px }
+#login button { margin-top: 6px }
+#user-form { max-width: 610px }
+#admin { display: grid; gap: 8px }
+#account { overflow-wrap: anywhere; flex: 1; font-weight: 600 }
+#logout { font-size: 13px; padding: 6px 9px }
 a { text-decoration: none; color: var(--green) }
 a:hover { text-decoration: underline }
 button, input, textarea, select {
@@ -45,7 +54,7 @@ summary a { display: inline; padding: 4px }
 .tag { display: inline-block; font-size: 13px; background: #edf0f6; color: #435773; padding: 2px 9px; border-radius: 6px; overflow-wrap: anywhere }
 .tag.public { background: var(--tint); color: var(--green) }
 #labels { margin-top: 12px }
-footer { margin-top: auto; padding: 15px 7px 0; border-top: 1px solid var(--line); font-size: 14px }
+footer { display: grid; gap: 16px; margin-top: auto; padding: 15px 0 0; border-top: 1px solid var(--line); font-size: 14px }
 main { min-width: 0 }
 header, .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
 header { min-height: 82px; padding: 16px 5%; border-bottom: 1px solid var(--line); justify-content: space-between }

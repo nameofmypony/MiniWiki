@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const fields = $("editor").elements;
-let current = null, pages = [], timer, requestNumber = 0;
+let current = null, pages = [], timer, requestNumber = 0, account = null;
 
 function node(tag, text, cls = "") {
   const element = document.createElement(tag);
@@ -23,6 +23,10 @@ async function api(url, method = "GET", data) {
   });
   if (response.status === 204) return;
   const result = await response.json();
+  if (response.status === 401 && url !== "login") {
+    signIn();
+    if (url === "me") return null;
+  }
   if (!response.ok) {
     const detail = result.detail;
     throw new Error(Array.isArray(detail) ? detail[0].msg.replace("Value error, ", "") : detail);
@@ -39,8 +43,8 @@ function link(page, label, cls = "") {
 }
 
 function view(name) {
-  for (const id of ["editor", "article", "catalog"]) $(id).hidden = id !== name;
-  $("actions").hidden = name !== "article";
+  for (const id of ["editor", "article", "catalog", "user-form"]) $(id).hidden = id !== name;
+  $("actions").hidden = name !== "article" || account.role === "reader";
   $("crumbs").textContent = current?.path || "База знаний";
   document.title = (current?.title || "База знаний") + " · MiniWiki";
 }
@@ -108,6 +112,7 @@ $("search").oninput = search;
 $("filter").onchange = search;
 
 async function load() {
+  if (!account) return;
   const number = ++requestNumber;
   ++searchId;
   const path = decodeURIComponent(location.hash.slice(1) || "/");
@@ -176,5 +181,53 @@ $("delete").onclick = async () => {
   await api("pages/" + current.id, "DELETE");
   location.hash = "/";
 };
+function signIn() {
+  account = null;
+  $("workspace").hidden = true;
+  $("welcome").hidden = false;
+  $("login").reset();
+  $("login").elements.username.focus();
+}
+
+async function start(user) {
+  if (!user) return;
+  account = user;
+  $("welcome").hidden = true;
+  $("workspace").hidden = false;
+  $("admin").hidden = user.role !== "admin";
+  $("new").hidden = user.role === "reader";
+  $("account").textContent = user.username + " · " + user.role;
+  await load();
+}
+
+$("login").onsubmit = async event => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(event.target));
+  const user = await api("login", "POST", data);
+  event.target.reset();
+  await start(user);
+};
+$("logout").onclick = async () => {
+  await api("logout", "POST");
+  location.replace("/");
+};
+$("add-user").onclick = () => {
+  $("user-form").reset();
+  view("user-form");
+};
+$("cancel-user").onclick = load;
+$("user-form").onsubmit = async event => {
+  event.preventDefault();
+  const user = await api("users", "POST", Object.fromEntries(new FormData(event.target)));
+  event.target.reset();
+  notify("Создан пользователь " + user.username);
+  await load();
+};
+document.querySelectorAll('a[href="#/"]').forEach(a => a.onclick = event => {
+  if (location.hash === "#/") {
+    event.preventDefault();
+    load();
+  }
+});
 window.addEventListener("hashchange", load);
-load();
+api("me").then(start);

@@ -17,14 +17,32 @@
     </svg>{{ name }}
   </a>
   {% endmacro %}
-  <div id="workspace">
+  {% macro credentials(new=false) %}
+    <label>Логин<input name="username" autocomplete="username" pattern="[a-zA-Z0-9._\-]{1,48}" required></label>
+    <label>Пароль<input type="password" name="password" autocomplete="{{ 'new-password' if new else 'current-password' }}" required minlength="12" maxlength="128"></label>
+  {% endmacro %}
+  <div id="welcome" hidden>
+    <form id="login">
+      {{ brand() }}
+      <h1>Вход в базу знаний</h1>
+      {{ credentials() }}
+      <button class="primary">Войти</button>
+    </form>
+  </div>
+  <div id="workspace" hidden>
     <aside>
       {{ brand() }}
       <button id="new" class="primary">＋ Новая страница</button>
       <a class="home" href="#/">Все страницы <span id="count"></span></a>
       <h3>Разделы</h3>
       <nav id="tree" aria-label="Дерево страниц"></nav>
-      <footer><a href="/docs" target="_blank" rel="noopener">Документация API ↗</a></footer>
+      <footer>
+        <div id="admin" hidden>
+          <button id="add-user">Новый пользователь</button>
+        </div>
+        <a href="/docs" target="_blank" rel="noopener">Документация API ↗</a>
+        <div class="row"><span id="account"></span><button id="logout">Выйти</button></div>
+      </footer>
     </aside>
     <main>
       <header>
@@ -62,6 +80,18 @@
         <div class="split">
           <label>Markdown<textarea name="markdown" maxlength="100000" placeholder="## Начните писать…"></textarea></label>
           <div><h3>Предпросмотр</h3><div class="prose" id="preview"></div></div>
+        </div>
+      </form>
+      <form id="user-form" hidden>
+        <h2>Новый пользователь</h2>
+        {{ credentials(true) }}
+        <label>Роль<select name="role">
+          <option value="reader">Читатель · только public</option>
+          <option value="editor">Редактор · все страницы</option>
+        </select></label>
+        <div class="row">
+          <button class="primary">Создать</button>
+          <button type="button" id="cancel-user">Отмена</button>
         </div>
       </form>
     </main>
