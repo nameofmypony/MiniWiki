@@ -1,0 +1,78 @@
+:root {
+  --ink: #1c302c;
+  --muted: #64746e;
+  --line: #dce4df;
+  --green: #225449;
+  --tint: #e0eee5;
+  font: 15px/1.55 "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3 { margin: 0 }
+a { text-decoration: none; color: var(--green) }
+a:hover { text-decoration: underline }
+button, input, textarea, select {
+  font: inherit; color: inherit; padding: 9px 13px; background: white;
+  border: 1px solid #cfdad4; border-radius: 8px; min-width: 0;
+}
+button { cursor: pointer; font-weight: 600; white-space: nowrap }
+button:hover { background: #edf4ef }
+.primary { background: var(--green); color: white; border-color: var(--green) }
+.primary:hover { background: #153f36 }
+.danger { color: #a33431 }
+:focus-visible { outline: 3px solid #86bca7; outline-offset: 1px }
+#workspace { display: grid; grid-template-columns: 276px 1fr; min-height: 100vh }
+aside {
+  display: flex; flex-direction: column; padding: 26px 20px; background: #f5f8f5;
+  border-right: 1px solid var(--line); gap: 12px; min-width: 0;
+}
+.brand { display: flex; gap: 10px; align-items: center; font-size: 23px; font-weight: 750; letter-spacing: -.8px; margin-bottom: 16px }
+.brand:hover, .home:hover, nav a:hover, .result:hover { text-decoration: none }
+.home, nav a { display: block; padding: 7px 10px; border-radius: 7px; color: var(--ink); overflow-wrap: anywhere }
+.home { font-weight: 600; margin-top: 6px }
+#count { float: right; color: var(--muted) }
+h3, label { font-size: 14px; font-weight: 600; color: #50635c }
+aside h3 { text-transform: uppercase; font-size: 11px; letter-spacing: 1.4px; padding: 10px 10px 0 }
+nav a:hover, .home:hover, .active { background: var(--tint) }
+.active { color: var(--green); font-weight: 650 }
+footer { margin-top: auto; padding: 15px 7px 0; border-top: 1px solid var(--line); font-size: 14px }
+main { min-width: 0 }
+header, .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+header { min-height: 82px; padding: 16px 5%; border-bottom: 1px solid var(--line); justify-content: space-between }
+#crumbs, small, .muted { color: var(--muted); font-size: 14px; overflow-wrap: anywhere }
+#crumbs, small { font-family: Consolas, monospace }
+section, article, form { padding: 42px 6%; max-width: 1000px; margin: auto }
+h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.2; letter-spacing: -1px; margin-bottom: 16px; overflow-wrap: anywhere }
+h2 { font-size: 23px; margin-right: auto }
+.result { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; overflow-wrap: anywhere }
+.result:hover strong { text-decoration: underline }
+.result strong { font-size: 18px }
+.prose { font: 17px/1.7 "Segoe UI", Arial, sans-serif; overflow-wrap: anywhere; overflow-x: auto }
+article .prose { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px }
+.prose :is(h1,h2,h3) { margin: 18px 0 10px; line-height: 1.35; color: var(--ink) }
+.prose h3 { font-size: 19px }
+.prose a { text-decoration: underline; text-underline-offset: 3px }
+pre, code { font: 15px/1.55 Consolas, monospace; background: #f1f5f3; border-radius: 5px; padding: 2px 5px }
+pre { padding: 14px; overflow: auto }
+blockquote { border-left: 4px solid #7eac93; margin: 20px 0; padding: 1px 18px; background: #f1f7f3 }
+table { border-collapse: collapse }
+th, td { padding: 6px 12px; border: 1px solid var(--line) }
+form { display: grid; gap: 18px; max-width: 1400px }
+label { display: block }
+input, textarea, select { display: block; width: 100%; margin-top: 6px; font-size: 15px; color: var(--ink); font-weight: 400 }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+.split > * { min-width: 0 }
+textarea { min-height: 43vh; resize: vertical; font-family: Consolas, monospace }
+#preview { margin-top: 6px; border-top: 1px solid var(--line) }
+#notice { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #203b33; padding: 14px 20px; border-radius: 9px; color: white; max-width: 95% }
+@media (max-width: 760px) {
+  #workspace, .split { display: block }
+  aside { padding: 15px 5%; border: 0; border-bottom: 1px solid var(--line); gap: 7px }
+  .brand { margin: 0 }
+  nav { max-height: 170px; overflow: auto }
+  form, section, article { padding: 24px 5% }
+  button { font-size: 14px }
+  header { min-height: 54px }
+  textarea { min-height: 200px; margin-bottom: 15px }
+}
