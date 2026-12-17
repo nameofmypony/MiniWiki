@@ -1,4 +1,6 @@
 import secrets
+from io import BytesIO
+from zipfile import ZipFile
 
 import pytest
 from fastapi.testclient import TestClient
@@ -24,6 +26,7 @@ def test_unsafe_path(client, draft, path):
 
 
 def test_guest_and_invalid_credentials(guest, credentials, draft):
+    assert guest.get("/api/export").status_code == 401
     assert guest.get("/api/pages").status_code == 401
     assert guest.post("/api/pages", json=draft).status_code == 401
     credentials["password"] = secrets.token_hex(16)
@@ -89,3 +92,37 @@ def test_admin_user_validation(client, credentials):
         client.post("/api/users", json={**credentials, "role": "editor"}).status_code
         == 409
     )
+
+
+@pytest.mark.parametrize("role", ["reader", "editor"])
+def test_export_forbidden(client, switch, role):
+    switch(role)
+    assert client.get("/api/export").status_code == 403
+
+
+def test_admin_export(client, draft):
+    with ZipFile(BytesIO(client.get("/api/export").content)) as archive:
+        assert not archive.namelist()
+    for path in ["/docs", "/docs/nlp", "/docs/nlp/слова"]:
+        draft.update(
+            path=path,
+            markdown=f"## {path}\n",
+            tags=["public"] if path == "/docs" else [],
+        )
+        assert client.post("/api/pages", json=draft).status_code == 201
+    response = client.get("/api/export")
+    assert response.headers["content-type"] == "application/zip"
+    assert "miniwiki.zip" in response.headers["content-disposition"]
+    with ZipFile(BytesIO(response.content)) as archive:
+        assert archive.namelist() == ["docs.md", "docs/nlp.md", "docs/nlp/слова.md"]
+        for name in archive.namelist():
+            assert archive.read(name).decode() == f"## /{name[:-3]}\n"
+
+
+def test_export_rechecks_database_paths(client):
+    with connection() as db:
+        db.execute(
+            "INSERT INTO pages(path, title, markdown) VALUES (?, ?, ?)",
+            ("/../private", "Страница", ""),
+        )
+    assert client.get("/api/export").status_code == 409

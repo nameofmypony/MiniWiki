@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import auth, pages
+from . import auth, export, pages
 from .db import initialize
 
 
@@ -33,6 +33,7 @@ templates = Jinja2Templates(directory=base / "templates")
 app.mount("/static", StaticFiles(directory=base / "static"), name="static")
 app.include_router(pages.router)
 app.include_router(auth.router)
+app.include_router(export.router)
 
 
 @app.exception_handler(RequestValidationError)

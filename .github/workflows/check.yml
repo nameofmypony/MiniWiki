@@ -16,11 +16,12 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: python -m pytest
-      - name: Start MiniWiki with Docker Compose
+      - name: Generate an ephemeral admin password
         run: |
           echo "ADMIN_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
       - run: docker compose up --build --wait --wait-timeout 90
       - run: curl --fail http://localhost:8000/health
+      - run: python tools/smoke.py
       - if: failure()
         run: docker compose logs wiki
       - if: always()

@@ -17,6 +17,7 @@ body, h1, h2, h3 { margin: 0 }
 #login button { margin-top: 6px }
 #user-form { max-width: 610px }
 #admin { display: grid; gap: 8px }
+.download { padding: 6px 0; text-align: center; font-weight: 600 }
 #account { overflow-wrap: anywhere; flex: 1; font-weight: 600 }
 #logout { font-size: 13px; padding: 6px 9px }
 a { text-decoration: none; color: var(--green) }
