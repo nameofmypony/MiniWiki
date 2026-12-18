@@ -5,6 +5,8 @@ from pathlib import Path
 
 import yaml
 
+from app.main import app
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -49,3 +51,19 @@ def test_resume_session():
     )
     assert "PROGRESS.md" in result.stdout
     assert "## Дальше" in result.stdout
+
+
+def test_api_plan():
+    plan = (ROOT / ".gigacode/plans/api-acceptance.plan.md").read_text(encoding="utf-8")
+    expected = re.findall(r"\| `(/api/[^`]+)` \| ([A-Z]+) \|", plan)
+    paths = app.openapi()["paths"]
+    assert sorted(expected) == sorted(
+        (path, method.upper())
+        for path, methods in paths.items()
+        if path.startswith("/api/")
+        for method in methods
+    )
+    pages = paths["/api/pages"]
+    params = pages["get"]["parameters"]
+    assert {p["name"] for p in params if p["in"] == "query"} == {"q", "tag"}
+    assert {"201", "422"} <= pages["post"]["responses"].keys()

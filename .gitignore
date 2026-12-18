@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 .idea/
+.gigaide/
 .vscode/
 __pycache__/
 *.py[cod]

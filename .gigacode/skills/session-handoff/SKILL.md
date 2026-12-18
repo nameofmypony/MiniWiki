@@ -6,6 +6,7 @@ description: Восстанавливает состояние MiniWiki из ф�
 
 1. В новой сессии прочитай `docs/ai/PROGRESS.md`, затем `docs/ai/PROJECT.md`.
    Запусти `python tools/skill.py session-handoff` для сверки состояния.
+   Для чтения не добавляй `read` или другие позиционные аргументы.
 2. Проверь `git status`, тесты и линтер. При изменении архитектуры обнови
    PROJECT.md, при принятии решения – DECISIONS.md, при ошибке – GOTCHAS.md.
 3. Заверши спринт по [шаблону](assets/progress-template.md). Вызови из корня

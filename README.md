@@ -2,7 +2,9 @@
 
 [![Проверки](https://github.com/nameofmypony/MiniWiki/actions/workflows/check.yml/badge.svg)](https://github.com/nameofmypony/MiniWiki/actions/workflows/check.yml)
 
-Учебная база знаний на Python 3.12 и FastAPI. [Стек, схема обвязки и план](docs/design.md).
+Учебная база знаний на Python 3.12 и FastAPI. [Стек, схема обвязки и спринты](docs/design.md).
+Проверки приёмки описаны в [плане GigaCode](.gigacode/plans/api-acceptance.plan.md).
+Тест `test_api_plan` сверяет маршруты из плана со схемой OpenAPI.
 
 ## Запуск
 
